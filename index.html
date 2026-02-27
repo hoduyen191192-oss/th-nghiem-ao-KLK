@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám Phá Tính Chất Hóa Học Của Kim Loại Kiềm by Hoduyen</title>
+    <style>
+        /* ================= CƠ BẢN VÀ BỐ CỤC ================= */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #12121e; /* Nền tối trong suốt như yêu cầu */
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: row; /* Cấu trúc 3 cột đối xứng */
+            height: 100vh;
+            overflow: hidden;
+            transition: transform 0.1s; /* Dùng cho hiệu ứng rung màn hình khi nổ */
+        }
+
+        .screen-shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-5px, 0, 0); }
+            20%, 80% { transform: translate3d(5px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-10px, 0, 0); }
+            40%, 60% { transform: translate3d(10px, 0, 0); }
+        }
+
+        /* 3 CỘT ĐỐI XỨNG */
+        .left-panel, .right-panel {
+            flex: 0 0 130px; /* Thu nhỏ cố định chiều rộng thành 130px */
+            padding: 10px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .center-panel {
+            flex: 1; /* Chiếm trọn toàn bộ không gian còn lại (rất rộng) */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* ================= GIAO DIỆN TRUNG TÂM ================= */
+        .titles {
+            text-align: center;
+            margin-top: 10px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .titles h1 { font-size: 28px; margin: 5px 0; color: #00ffff; }
+        .titles h2 { font-size: 22px; margin: 5px 0; color: #ffcc00; font-weight: normal; }
+
+        /* Vùng ống nghiệm ở trung tâm */
+        .experiment-area {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end; /* Giữ các ống nghiệm nằm trên cùng một mặt phẳng đáy */
+            gap: 35px;
+            padding-bottom: 120px; /* Tăng khoảng cách dưới để đẩy ống nghiệm lên cao, lộ rõ đáy */
+            width: 100%;
+            position: relative;
+        }
+
+        /* Thêm giá đỡ (kệ) để làm bệ cho các ống nghiệm */
+        .experiment-area::after {
+            content: '';
+            position: absolute;
+            bottom: 110px; /* Đặt ngay dưới đáy ống nghiệm */
+            width: 80%;
+            height: 16px;
+            background: linear-gradient(to bottom, #7f8c8d, #2c3e50);
+            border-radius: 8px;
+            z-index: -1;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.7), inset 0 2px 5px rgba(255,255,255,0.4);
+        }
+
+        .tube-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tube-label {
+            font-weight: bold;
+            font-size: 18px;
+            color: #ddd;
+        }
+
+        .test-tube {
+            width: 70px;
+            height: 300px;
+            border: 4px solid rgba(255, 255, 255, 0.6);
+            border-top: none;
+            border-radius: 0 0 35px 35px;
+            position: relative;
+            background: linear-gradient(to right, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.2) 100%);
+            box-shadow: inset 0 0 15px rgba(255,255,255,0.2), 0 8px 15px rgba(0,0,0,0.5); /* Thêm bóng đổ bên ngoài để đáy nổi bật */
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .test-tube.broken {
+            border-top: 4px dashed rgba(255,255,255,0.5);
+            height: 150px;
+            margin-top: 150px;
+            border-radius: 10px 10px 35px 35px;
+        }
+
+        .water {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%; 
+            background-color: rgba(173, 216, 230, 0.4);
+            transition: height 1s ease-in-out, background-color 2s ease;
+            z-index: 1;
+        }
+
+        /* ================= KHUNG ĐIỀU KHIỂN BÊN TRÁI & PHẢI (3D) ================= */
+        .control-board {
+            background-color: #fff9e6; /* Vàng nhạt */
+            border-radius: 15px;
+            border: 3px solid #e1b12c;
+            box-shadow: 
+                4px 4px 0px #c28d13, 
+                8px 8px 15px rgba(0,0,0,0.6),
+                inset 3px 3px 10px rgba(255,255,255,0.8);
+            width: 100%;
+            height: 95%;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .board-title {
+            color: #27ae60;
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.1);
+            width: 100%;
+            border-bottom: 2px dashed #e1b12c;
+            padding-bottom: 5px;
+        }
+
+        /* Nút Hóa chất (Bên trái) */
+        .chemicals-grid {
+            display: flex;
+            flex-wrap: wrap; 
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .bottle {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .bottle:hover { transform: translateY(-5px); }
+        .bottle-icon {
+            font-size: 35px; /* Icon nhỏ lại */
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.3));
+        }
+        .bottle-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-top: 2px;
+            font-size: 13px;
+        }
+
+        /* Nút Kim loại (Bên phải) */
+        .metals-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px; /* Thu hẹp khoảng cách */
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .metal-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            border: 2px solid #7f8c8d;
+            background: linear-gradient(135deg, #bdc3c7, #95a5a6);
+            color: #2c3e50;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2), inset 1px 1px 3px rgba(255,255,255,0.7);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .metal-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #ecf0f1, #bdc3c7);
+        }
+        .metal-btn:active {
+            transform: scale(0.95);
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.4);
+        }
+
+        /* Nút reset */
+        .reset-btn {
+            margin-top: auto; 
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 5px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #c0392b, 0 5px 10px rgba(0,0,0,0.3);
+            transition: all 0.1s;
+            width: 100%;
+            text-align: center;
+        }
+        .reset-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #c0392b, 0 2px 3px rgba(0,0,0,0.3);
+        }
+
+        /* ================= HIỆU ỨNG THÍ NGHIỆM ================= */
+        .drop {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 15px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            z-index: 10;
+        }
+        .drop.falling { animation: fall 0.5s linear forwards; }
+        @keyframes fall { to { top: 150px; opacity: 0; } }
+
+        .metal-piece {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #7f8c8d;
+            left: 50%;
+            top: 150px; /* Mặt nước */
+            transform: translateX(-50%);
+            z-index: 5;
+            box-shadow: inset -2px -2px 5px rgba(0,0,0,0.5);
+            border-radius: 3px;
+        }
+
+        .metal-piece.Li { animation: react-Li 8s linear forwards; }
+        @keyframes react-Li {
+            0% { top: 150px; left: 50%; transform: translateX(-50%); }
+            10% { top: 160px; left: 30%; }
+            30% { top: 155px; left: 70%; }
+            50% { top: 165px; left: 20%; width: 10px; height: 10px; }
+            70% { top: 150px; left: 80%; width: 5px; height: 5px; }
+            100% { top: 160px; left: 50%; width: 0; height: 0; opacity: 0;}
+        }
+
+        .metal-piece.Na {
+            border-radius: 50%;
+            background: #dcdde1;
+            animation: react-Na 5s linear forwards;
+        }
+        .flame-Na {
+            position: absolute;
+            top: -25px; left: -10px; width: 35px; height: 35px;
+            background: radial-gradient(circle, rgba(255,255,0,0.9) 0%, rgba(255,165,0,0.6) 40%, transparent 70%);
+            border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%;
+            animation: flicker 0.1s infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes react-Na {
+            0% { top: 145px; left: 10%; }
+            20% { top: 145px; left: 80%; }
+            40% { top: 145px; left: 20%; width: 12px; height: 12px;}
+            60% { top: 145px; left: 70%; }
+            80% { top: 145px; left: 30%; width: 6px; height: 6px;}
+            100% { top: 145px; left: 50%; width: 0; height: 0; opacity: 0;}
+        }
+
+        .metal-piece.K {
+            border-radius: 50%;
+            background: #dcdde1;
+            animation: react-K 3s linear forwards;
+        }
+        .flame-K {
+            position: absolute;
+            top: -30px; left: -15px; width: 45px; height: 45px;
+            background: radial-gradient(circle, rgba(238,130,238,1) 0%, rgba(138,43,226,0.8) 40%, transparent 70%);
+            border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%;
+            animation: flicker 0.05s infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes react-K {
+            0% { top: 140px; left: 0%; }
+            25% { top: 140px; left: 90%; }
+            50% { top: 140px; left: 10%; width: 10px; height: 10px;}
+            75% { top: 140px; left: 80%; }
+            95% { top: 140px; left: 50%; width: 5px; height: 5px; opacity: 1;}
+            100% { top: 140px; left: 50%; width: 0; height: 0; opacity: 0; box-shadow: 0 0 50px 20px rgba(238,130,238,1); }
+        }
+
+        .metal-piece.Rb { animation: react-Rb 1s linear forwards; }
+        .flash-Rb {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 105, 180, 0.6);
+            z-index: 20;
+            animation: flashLight 0.5s ease-out forwards;
+        }
+        @keyframes react-Rb {
+            0% { top: 145px; }
+            80% { top: 145px; box-shadow: 0 0 20px 10px #ff1493; }
+            100% { opacity: 0; }
+        }
+
+        .metal-piece.Cs { animation: react-Cs 0.6s linear forwards; }
+        .flash-Cs {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(75, 0, 130, 0.8);
+            z-index: 20;
+            animation: flashLight 0.3s ease-out forwards;
+        }
+        @keyframes react-Cs {
+            0% { top: 145px; }
+            80% { top: 145px; box-shadow: 0 0 30px 15px #0000ff; }
+            100% { opacity: 0; }
+        }
+
+        .explosion-particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        @keyframes explode-out {
+            0% { transform: translate(0,0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+        @keyframes flashLight {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-5deg); opacity: 0.8; }
+            100% { transform: scale(1.1) rotate(5deg); opacity: 1; }
+        }
+
+        .bubble {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 50%;
+            bottom: 150px;
+            animation: rise 1s linear infinite;
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- KHUNG TRÁI 25%: HÓA CHẤT & PHƯƠNG TRÌNH -->
+    <div class="left-panel">
+        <div class="control-board">
+            <div class="board-title" style="color: #2980b9;">🧴 Hóa chất chuẩn bị</div>
+            
+            <div class="chemicals-grid">
+                <div class="bottle" onclick="addWaterFlow()">
+                    <div class="bottle-icon">💧</div>
+                    <div class="bottle-name">H<sub>2</sub>O</div>
+                </div>
+                <div class="bottle" onclick="addPPFlow()">
+                    <div class="bottle-icon">🧴</div>
+                    <div class="bottle-name">PP</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KHUNG GIỮA 50%: TIÊU ĐỀ, ỐNG NGHIỆM VÀ KẾT QUẢ -->
+    <div class="center-panel">
+        
+        <!-- Tiêu đề -->
+        <div class="titles">
+            <h1>🧪 KHÁM PHÁ TÍNH CHẤT HÓA HỌC CỦA KIM LOẠI KIỀM by Hoduyen 🧪</h1>
+        </div>
+
+        <!-- Các ống nghiệm trung tâm -->
+        <div class="experiment-area">
+            <div class="tube-container">
+                <div class="tube-label">Ống 1</div>
+                <div class="test-tube" id="tube1">
+                    <div class="water" id="water1"></div>
+                </div>
+            </div>
+            <div class="tube-container">
+                <div class="tube-label">Ống 2</div>
+                <div class="test-tube" id="tube2">
+                    <div class="water" id="water2"></div>
+                </div>
+            </div>
+            <div class="tube-container">
+                <div class="tube-label">Ống 3</div>
+                <div class="test-tube" id="tube3">
+                    <div class="water" id="water3"></div>
+                </div>
+            </div>
+            <div class="tube-container">
+                <div class="tube-label">Ống 4</div>
+                <div class="test-tube" id="tube4">
+                    <div class="water" id="water4"></div>
+                </div>
+            </div>
+            <div class="tube-container">
+                <div class="tube-label">Ống 5</div>
+                <div class="test-tube" id="tube5">
+                    <div class="water" id="water5"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- KHUNG PHẢI 25%: KIM LOẠI & CÀI ĐẶT -->
+    <div class="right-panel">
+        <div class="control-board">
+            
+            <div class="board-title" style="color: #c0392b;">🧪 Chọn Kim loại</div>
+            <div class="metals-grid">
+                <button class="metal-btn" onclick="dropMetal(1, 'Li')">Li</button>
+                <button class="metal-btn" onclick="dropMetal(2, 'Na')">Na</button>
+                <button class="metal-btn" onclick="dropMetal(3, 'K')">K</button>
+                <button class="metal-btn" onclick="dropMetal(4, 'Rb')">Rb</button>
+                <button class="metal-btn" onclick="dropMetal(5, 'Cs')">Cs</button>
+            </div>
+
+            <!-- Nút Reset ở dưới cùng bảng -->
+            <button class="reset-btn" onclick="resetExperiment()">🔄 Làm lại thí nghiệm</button>
+
+        </div>
+    </div>
+
+    <!-- SCRIPT CHỨA LOGIC VÀ ÂM THANH (GIỮ NGUYÊN) -->
+    <script>
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playSizzleSound(duration) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            
+            const bandpass = audioCtx.createBiquadFilter();
+            bandpass.type = 'bandpass';
+            bandpass.frequency.value = 1000;
+
+            const gainNode = audioCtx.createGain();
+            gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+            noise.connect(bandpass);
+            bandpass.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            noise.start();
+        }
+
+        function playExplosionSound(intensity) { 
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+            
+            gainNode.gain.setValueAtTime(intensity, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+            
+            const bufferSize = audioCtx.sampleRate * 0.5;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) { data[i] = Math.random() * 2 - 1; }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(intensity, audioCtx.currentTime);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+
+            osc.connect(gainNode);
+            noise.connect(noiseGain);
+            gainNode.connect(audioCtx.destination);
+            noiseGain.connect(audioCtx.destination);
+            
+            osc.start(); noise.start();
+            osc.stop(audioCtx.currentTime + 0.5); noise.stop(audioCtx.currentTime + 0.5);
+        }
+
+        const tubes = [
+            { id: 1, hasWater: false, hasPP: false, reacted: false, metal: null },
+            { id: 2, hasWater: false, hasPP: false, reacted: false, metal: null },
+            { id: 3, hasWater: false, hasPP: false, reacted: false, metal: null },
+            { id: 4, hasWater: false, hasPP: false, reacted: false, metal: null },
+            { id: 5, hasWater: false, hasPP: false, reacted: false, metal: null }
+        ];
+
+        let currentWaterIndex = 0;
+        let currentPPIndex = 0;
+
+        const ppColors = [
+            "rgba(255, 182, 193, 0.7)", 
+            "rgba(255, 105, 180, 0.7)", 
+            "rgba(255, 20, 147, 0.8)",  
+            "rgba(199, 21, 133, 0.9)",  
+            "rgba(255, 0, 127, 1.0)"    
+        ];
+
+        function addWaterFlow() {
+            if (currentWaterIndex < 5) {
+                let tubeIndex = currentWaterIndex;
+                let waterDiv = document.getElementById(`water${tubeIndex + 1}`);
+                waterDiv.style.height = "50%";
+                tubes[tubeIndex].hasWater = true;
+                currentWaterIndex++;
+            } else {
+                alert("Đã cho nước vào đủ 5 ống nghiệm!");
+            }
+        }
+
+        function addPPFlow() {
+            if (currentPPIndex < 5) {
+                let tubeIndex = currentPPIndex;
+                let tubeDiv = document.getElementById(`tube${tubeIndex + 1}`);
+                
+                let drop = document.createElement('div');
+                drop.className = 'drop falling';
+                tubeDiv.appendChild(drop);
+
+                setTimeout(() => {
+                    drop.remove();
+                    tubes[tubeIndex].hasPP = true;
+                    updateColor(tubeIndex);
+                }, 500);
+
+                currentPPIndex++;
+            } else {
+                alert("Đã nhỏ Phenolphtalein vào đủ 5 ống nghiệm!");
+            }
+        }
+
+        function updateColor(index) {
+            let tube = tubes[index];
+            if (tube.hasWater && tube.hasPP && tube.reacted) {
+                let waterDiv = document.getElementById(`water${index + 1}`);
+                waterDiv.style.backgroundColor = ppColors[index];
+            }
+        }
+
+        function dropMetal(targetIndex, metalName) {
+            let index = targetIndex - 1;
+            let tube = tubes[index];
+            let tubeDiv = document.getElementById(`tube${targetIndex}`);
+
+            if (!tube.hasWater) {
+                alert(`Vui lòng cho H2O vào ống ${targetIndex} trước khi cho kim loại ${metalName} vào!`);
+                return;
+            }
+            if (tube.reacted) {
+                alert(`Ống ${targetIndex} đã xảy ra phản ứng rồi!`);
+                return;
+            }
+
+            let piece = document.createElement('div');
+            piece.className = `metal-piece ${metalName}`;
+            tubeDiv.appendChild(piece);
+            
+            triggerReaction(targetIndex, metalName, piece, tubeDiv, index);
+            
+            tube.reacted = true;
+            tube.metal = metalName;
+        }
+
+        function triggerReaction(targetIndex, metalName, piece, tubeDiv, index) {
+            let bubbleInterval;
+            if (['Li', 'Na', 'K'].includes(metalName)) {
+                bubbleInterval = setInterval(() => {
+                    let bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    bubble.style.left = piece.offsetLeft + 'px';
+                    tubeDiv.appendChild(bubble);
+                    setTimeout(() => bubble.remove(), 1000);
+                }, 100);
+            }
+
+            if (metalName === 'Li') {
+                playSizzleSound(8);
+                setTimeout(() => {
+                    clearInterval(bubbleInterval);
+                    updateColor(index);
+                }, 8000);
+            } 
+            else if (metalName === 'Na') {
+                playSizzleSound(5);
+                let flame = document.createElement('div');
+                flame.className = 'flame-Na';
+                piece.appendChild(flame);
+                setTimeout(() => {
+                    clearInterval(bubbleInterval);
+                    updateColor(index);
+                }, 5000);
+            }
+            else if (metalName === 'K') {
+                playSizzleSound(3);
+                let flame = document.createElement('div');
+                flame.className = 'flame-K';
+                piece.appendChild(flame);
+                
+                setTimeout(() => {
+                    clearInterval(bubbleInterval);
+                    playExplosionSound(0.5);
+                    createParticles(tubeDiv, 150, 50, ['#EE82EE', '#fff']);
+                    updateColor(index);
+                }, 2900);
+            }
+            else if (metalName === 'Rb') {
+                playSizzleSound(0.5);
+                let flash = document.createElement('div');
+                flash.className = 'flash-Rb';
+                tubeDiv.appendChild(flash);
+                
+                setTimeout(() => {
+                    playExplosionSound(1.5);
+                    tubeDiv.classList.add('broken');
+                    createParticles(tubeDiv, 150, 150, ['#ff1493', '#fff', 'rgba(173,216,230,0.8)'], 30);
+                    document.body.classList.add('screen-shake');
+                    setTimeout(() => document.body.classList.remove('screen-shake'), 500);
+                    updateColor(index);
+                }, 800);
+            }
+            else if (metalName === 'Cs') {
+                playSizzleSound(0.3);
+                let flash = document.createElement('div');
+                flash.className = 'flash-Cs';
+                tubeDiv.appendChild(flash);
+                
+                setTimeout(() => {
+                    playExplosionSound(3);
+                    tubeDiv.classList.add('broken');
+                    createParticles(tubeDiv, 150, 150, ['#0000ff', '#8a2be2', '#fff', 'rgba(173,216,230,0.8)'], 50);
+                    document.body.style.animation = "shake 0.8s cubic-bezier(.36,.07,.19,.97) both";
+                    setTimeout(() => document.body.style.animation = "", 800);
+                    updateColor(index);
+                }, 500);
+            }
+        }
+
+        function createParticles(parent, originY, spread, colors, count=15) {
+            for(let i=0; i<count; i++) {
+                let p = document.createElement('div');
+                p.className = 'explosion-particle';
+                p.style.width = p.style.height = (Math.random()*6 + 2) + 'px';
+                p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                p.style.top = originY + 'px';
+                p.style.left = '50%';
+                
+                let tx = (Math.random() - 0.5) * spread * 2;
+                let ty = (Math.random() - 0.5) * spread * 2 - 50;
+                p.style.setProperty('--tx', tx + 'px');
+                p.style.setProperty('--ty', ty + 'px');
+                p.style.animation = 'explode-out 0.5s ease-out forwards';
+                
+                parent.appendChild(p);
+                setTimeout(() => p.remove(), 500);
+            }
+        }
+
+        function resetExperiment() {
+            currentWaterIndex = 0;
+            currentPPIndex = 0;
+            
+            for (let i = 0; i < 5; i++) {
+                tubes[i] = { id: i+1, hasWater: false, hasPP: false, reacted: false, metal: null };
+                
+                let tubeDiv = document.getElementById(`tube${i+1}`);
+                tubeDiv.className = 'test-tube'; 
+                
+                tubeDiv.innerHTML = `<div class="water" id="water${i+1}"></div>`;
+                
+                let waterDiv = document.getElementById(`water${i+1}`);
+                waterDiv.style.height = "0%";
+                waterDiv.style.backgroundColor = "rgba(173, 216, 230, 0.4)";
+            }
+        }
+    </script>
+</body>
+</html>
